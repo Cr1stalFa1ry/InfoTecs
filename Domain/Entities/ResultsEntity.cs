@@ -5,6 +5,7 @@ namespace Domain.Entities;
 public class ResultsEntity
 {
     public int Id { get; set; }
+    public string FileName { get; set; } = String.Empty;
     public double TimeDelta { get; set; } // дельта времени Date в секундах (max Date – min Date)
     public DateTimeOffset MinDate { get; set; } // минимальное дата и время, как момент запуска первой операции (Date)
     public double AvgExecutionTime {get;set;} // среднее время выполнения (ExecutionTime)

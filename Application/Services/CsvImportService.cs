@@ -1,4 +1,5 @@
 using System.Globalization;
+using Application.Mappers;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Domain.Entities;
@@ -12,11 +13,16 @@ namespace Application.Services;
 public class CsvImportService : ICsvImportService
 {
     private readonly ICsvDbContext _dbContext;
-    private readonly IValidator<CsvFile> _validator;
-    public CsvImportService(ICsvDbContext dbContext, IValidator<CsvFile> validator)
+    private readonly IValidator<CsvRecord> _validator;
+    private readonly ILoadResultsService _loadResultsService;
+    public CsvImportService(
+        ICsvDbContext dbContext, 
+        IValidator<CsvRecord> validator, 
+        ILoadResultsService loadResultsService)
     {
         _dbContext = dbContext;
         _validator = validator;
+        _loadResultsService = loadResultsService;
     }
     public async Task Upload(IFormFile file, CancellationToken cancellationToken)
     {
@@ -27,13 +33,19 @@ public class CsvImportService : ICsvImportService
             Delimiter = ";", 
             HasHeaderRecord = true, 
         };
+
+        var recordsList = new List<CsvRecord>();
         
         using (var stream = file.OpenReadStream())
         using (var reader = new StreamReader(stream))
         using (var csv = new CsvReader(reader, csvConfig))
         {
-            await foreach (var record in csv.GetRecordsAsync<CsvFile>(cancellationToken))
+            csv.Context.RegisterClassMap<CsvRecordMap>();
+
+            await foreach (var record in csv.GetRecordsAsync<CsvRecord>(cancellationToken))
             {
+                recordsList.Add(record);
+
                 var result = await _validator.ValidateAsync(record, cancellationToken);
                 if (!result.IsValid)
                 {
@@ -58,6 +70,7 @@ public class CsvImportService : ICsvImportService
             }
         
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await _loadResultsService.LoadResults(recordsList, file.FileName, cancellationToken);
         }
     }
 }

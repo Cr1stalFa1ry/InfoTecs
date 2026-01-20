@@ -17,6 +17,8 @@ builder.Services.AddControllers();
 
 builder.Services.AddContext(builder.Configuration);
 builder.Services.AddScoped<ICsvImportService, CsvImportService>();
+builder.Services.AddScoped<ILoadResultsService, LoadResultsService>();
+builder.Services.AddScoped<IOutputResultsService, OutputResultsService>();
 
 var app = builder.Build();
 

@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(CsvDbContext))]
-    [Migration("20260120103805_InitMigration")]
-    partial class InitMigration
+    [Migration("20260120164408_AddFileNameIntoResults")]
+    partial class AddFileNameIntoResults
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -38,6 +38,10 @@ namespace Infrastructure.Migrations
 
                     b.Property<double>("AvgValue")
                         .HasColumnType("double precision");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<double>("MaxValue")
                         .HasColumnType("double precision");

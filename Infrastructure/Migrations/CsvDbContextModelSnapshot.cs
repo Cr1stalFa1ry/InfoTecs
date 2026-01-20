@@ -36,6 +36,10 @@ namespace Infrastructure.Migrations
                     b.Property<double>("AvgValue")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<double>("MaxValue")
                         .HasColumnType("double precision");
 

@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Application.Validators;
 
-public class CsvModelValidator : AbstractValidator<CsvFile>
+public class CsvModelValidator : AbstractValidator<CsvRecord>
 {
     public CsvModelValidator()
     {

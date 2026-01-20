@@ -2,7 +2,7 @@ using System;
 
 namespace Domain.Models;
 
-public class CsvFile
+public class CsvRecord
 { 
     public DateTimeOffset Date { get; set; }
     public double ExecutionTime { get; set; }

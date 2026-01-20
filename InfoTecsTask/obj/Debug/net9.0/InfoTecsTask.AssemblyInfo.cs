@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("InfoTecsTask")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2a9903665a9d9f10fe442062cb3a743707906617")]
 [assembly: System.Reflection.AssemblyProductAttribute("InfoTecsTask")]
 [assembly: System.Reflection.AssemblyTitleAttribute("InfoTecsTask")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
