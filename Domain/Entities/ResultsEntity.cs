@@ -1,0 +1,15 @@
+using System;
+
+namespace Domain.Entities;
+
+public class ResultsEntity
+{
+    public int Id { get; set; }
+    public double TimeDelta { get; set; } // дельта времени Date в секундах (max Date – min Date)
+    public DateTimeOffset MinDate { get; set; } // минимальное дата и время, как момент запуска первой операции (Date)
+    public double AvgExecutionTime {get;set;} // среднее время выполнения (ExecutionTime)
+    public double AvgValue { get; set; } // среднее значение по показателям
+    public double MedianaByValue { get; set; } // медиана по показателям (Value)
+    public double MaxValue { get; set; } // максимальное значение показателя
+    public double MinValue { get; set; } // минимально значение показателя
+}
