@@ -65,11 +65,6 @@ public class OutputResultsService : IOutputResultsService
         return mappedList;
     }
 
-    /// <summary>
-    /// тут надо бы сделать пагинацию, и чет не понял я тз по 3 методу, крч закинь в нейронку
-    /// </summary>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
     public async Task<List<ResultModel>> GetResultsLastTen(CancellationToken cancellationToken)
     {
         var resultsList = await _dbContext.Results

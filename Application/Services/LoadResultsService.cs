@@ -1,7 +1,8 @@
-using System;
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Services;
 
@@ -13,42 +14,40 @@ public class LoadResultsService : ILoadResultsService
         _dbContext = dbContext;
     }
 
-    public async Task LoadResults(List<CsvRecord> recordsList, string fileName, CancellationToken cancellationToken)
+    public async Task<int> LoadResult(List<CsvRecord> recordsList, string fileName, CancellationToken cancellationToken)
     {
-        // перед тем как записывать нужно проверить, что не было result с таким же файлом, иначе
-        // перезаписать эту запись
-        // может еще перенести куда нибудь реализацию нахождения интегральных значений
-        //var query = _dbContext.Results;
+        var newResult = ResultEntity.CreateEntity(recordsList, fileName);
 
-        var maxDate = recordsList.Select(r => r.Date).Max();
-        var minDate = recordsList.Select(r => r.Date).Min();
-        var valuesList = recordsList.Select(r => r.Value).OrderBy(v => v).ToList();
-        
-        // определение медианы
-        int count = valuesList.Count;
-        double mediana = 0;
-        if (count % 2 == 1)
-        {
-            mediana = valuesList[count / 2];
-        }
-        else
-        {
-            mediana = (valuesList[count / 2 - 1] + valuesList[count / 2]) / 2.0;
-        }
-
-        var result = new ResultsEntity
-        {   
-            FileName = fileName,
-            TimeDelta = (maxDate - minDate).TotalSeconds,
-            MinDate = minDate,
-            AvgExecutionTime = recordsList.Select(r => r.ExecutionTime).Average(),
-            AvgValue = recordsList.Select(r => r.Value).Average(), // слишком много знаков после запятой, сократи до 3
-            MedianaByValue = mediana,
-            MaxValue = recordsList.Select(r => r.Value).Max(),
-            MinValue = recordsList.Select(r => r.Value).Min()
-        };
-
-        _dbContext.Results.Add(result);
+        _dbContext.Results.Add(newResult);
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return newResult.Id;
+    }
+
+    /// <summary>
+    /// Перезапись result при повторной отправке уже существующего файла
+    /// </summary>
+    public async Task<int> RewriteResult(List<CsvRecord> recordsList, string fileName, CancellationToken cancellationToken)
+    {
+        var result = ResultEntity.CreateEntity(recordsList, fileName);
+        
+        await _dbContext.Results
+            .Where(r => r.FileName == fileName)
+            .ExecuteUpdateAsync(r => r
+                .SetProperty(r => r.TimeDelta, result.TimeDelta)
+                .SetProperty(r => r.MinDate, result.MinDate)
+                .SetProperty(r => r.AvgExecutionTime, result.AvgExecutionTime)
+                .SetProperty(r => r.AvgValue, result.AvgValue)
+                .SetProperty(r => r.MedianaByValue, result.MedianaByValue)
+                .SetProperty(r => r.MaxValue, result.MaxValue)
+                .SetProperty(r => r.MinValue, result.MinValue)
+            );
+
+        var resultId = await _dbContext.Results
+            .Where(r => r.FileName == fileName)
+            .Select(r => r.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return resultId;
     }
 }

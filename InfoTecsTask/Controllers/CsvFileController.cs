@@ -29,7 +29,7 @@ public class CsvFileController : ControllerBase
         }
         catch (Exception ex)
         {
-            return Results.BadRequest($"Ошибка при чтении файла: {ex.Message}");
+            return Results.BadRequest($"Файл не валидный: {ex.Message}");
         }
     }
 

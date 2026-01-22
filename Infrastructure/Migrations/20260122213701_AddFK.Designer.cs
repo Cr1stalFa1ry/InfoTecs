@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(CsvDbContext))]
-    [Migration("20260120164408_AddFileNameIntoResults")]
-    partial class AddFileNameIntoResults
+    [Migration("20260122213701_AddFK")]
+    partial class AddFK
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,7 +25,7 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Domain.Entities.ResultsEntity", b =>
+            modelBuilder.Entity("Domain.Entities.ResultEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -63,7 +63,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("Results");
                 });
 
-            modelBuilder.Entity("Domain.Entities.ValuesEntity", b =>
+            modelBuilder.Entity("Domain.Entities.ValueEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -77,12 +77,33 @@ namespace Infrastructure.Migrations
                     b.Property<double>("ExecutionTime")
                         .HasColumnType("double precision");
 
+                    b.Property<int>("ResultId")
+                        .HasColumnType("integer");
+
                     b.Property<double>("Value")
                         .HasColumnType("double precision");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ResultId");
+
                     b.ToTable("Values");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ValueEntity", b =>
+                {
+                    b.HasOne("Domain.Entities.ResultEntity", "Result")
+                        .WithMany("Values")
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Result");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ResultEntity", b =>
+                {
+                    b.Navigation("Values");
                 });
 #pragma warning restore 612, 618
         }

@@ -15,7 +15,7 @@ public class ResultModel
     public double MaxValue { get; set; } // максимальное значение показателя
     public double MinValue { get; set; } // минимально значение показателя
 
-    public static ResultModel CreateModel(ResultsEntity entity)
+    public static ResultModel CreateModel(ResultEntity entity)
     {
         return new ResultModel
         {
