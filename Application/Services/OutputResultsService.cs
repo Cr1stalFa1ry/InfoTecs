@@ -1,7 +1,8 @@
+using Microsoft.EntityFrameworkCore;
+
+using Application.Mappers;
 using Domain.Interfaces;
 using Domain.Models;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 
 namespace Application.Services;
 
@@ -20,8 +21,7 @@ public class OutputResultsService : IOutputResultsService
             .Where(r => r.MinDate >= begin && r.MinDate <= end)
             .ToListAsync(cancellationToken);
         
-        // либо сделай метод расширения, либо через авто маппер
-        var mappedList = resultsList.Select(r => ResultModel.CreateModel(r)).ToList();
+        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
 
         return mappedList;
     }
@@ -33,8 +33,7 @@ public class OutputResultsService : IOutputResultsService
             .Where(r => r.AvgExecutionTime >= begin && r.AvgExecutionTime <= end)
             .ToListAsync(cancellationToken);
         
-        // либо сделай метод расширения, либо через авто маппер
-        var mappedList = resultsList.Select(r => ResultModel.CreateModel(r)).ToList();
+        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
 
         return mappedList;
     }
@@ -46,8 +45,7 @@ public class OutputResultsService : IOutputResultsService
             .Where(r => r.FileName == fileName)
             .ToListAsync(cancellationToken);
         
-        // либо сделай метод расширения, либо через авто маппер
-        var mappedList = resultsList.Select(r => ResultModel.CreateModel(r)).ToList();
+        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
 
         return mappedList;
     }
@@ -59,23 +57,8 @@ public class OutputResultsService : IOutputResultsService
             .Where(r => r.AvgValue >= begin && r.AvgValue <= end)
             .ToListAsync(cancellationToken);
         
-        // либо сделай метод расширения, либо через авто маппер
-        var mappedList = resultsList.Select(r => ResultModel.CreateModel(r)).ToList();
+        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
 
         return mappedList;
-    }
-
-    public async Task<List<ResultModel>> GetResultsLastTen(CancellationToken cancellationToken)
-    {
-        var resultsList = await _dbContext.Results
-            .AsNoTracking()
-            .OrderBy(r => r.MinDate)
-            .OrderBy(r => r.FileName)
-            .Take(10)
-            .ToListAsync(cancellationToken);   
-
-        var mappedList = resultsList.Select(r => ResultModel.CreateModel(r)).ToList();
-
-        return mappedList; 
     }
 }

@@ -1,13 +1,14 @@
-using System;
 using System.Globalization;
-using Application.Mappers;
 using CsvHelper;
 using CsvHelper.Configuration;
+using CsvHelper.TypeConversion;
+using FluentValidation;
+using Microsoft.AspNetCore.Http;
+
+using Application.Mappers;
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Models;
-using FluentValidation;
-using Microsoft.AspNetCore.Http;
 
 namespace Application.Services;
 
@@ -24,8 +25,24 @@ public class ParsingCsvFileService : IParsingCsvFileService
 
         var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
         {
-            Delimiter = ";", 
-            HasHeaderRecord = true, 
+            Delimiter = ";",
+            HasHeaderRecord = true,
+
+            ReadingExceptionOccurred = args =>
+            {
+                var ex = args.Exception;
+                var row = ex.Context.Parser.Row;
+                
+                if (ex is TypeConverterException typeEx)
+                {
+                    var fieldName = typeEx.MemberMapData.Member.Name;
+                    var value = typeEx.Text;
+                
+                    throw new Exception($"Строка {row}: Ошибка в поле '{fieldName}'. Значение '{value}' недопустимо или отсутствует.");
+                }
+
+                return false; 
+            }
         };
 
         var recordsList = new List<CsvRecord>();

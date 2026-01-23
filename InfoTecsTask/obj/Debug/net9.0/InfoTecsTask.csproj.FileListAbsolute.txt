@@ -140,3 +140,4 @@ C:\Users\User\Desktop\CS\WEB\InfoTecs\InfoTecsTask\obj\Debug\net9.0\refint\InfoT
 C:\Users\User\Desktop\CS\WEB\InfoTecs\InfoTecsTask\obj\Debug\net9.0\InfoTecsTask.pdb
 C:\Users\User\Desktop\CS\WEB\InfoTecs\InfoTecsTask\obj\Debug\net9.0\InfoTecsTask.genruntimeconfig.cache
 C:\Users\User\Desktop\CS\WEB\InfoTecs\InfoTecsTask\obj\Debug\net9.0\ref\InfoTecsTask.dll
+C:\Users\User\Desktop\CS\WEB\InfoTecs\InfoTecsTask\obj\Debug\net9.0\InfoTecsTask.sourcelink.json

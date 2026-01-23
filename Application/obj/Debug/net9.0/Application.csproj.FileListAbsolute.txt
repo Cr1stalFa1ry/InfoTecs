@@ -13,3 +13,4 @@ C:\Users\User\Desktop\CS\WEB\InfoTecs\Application\obj\Debug\net9.0\Application.d
 C:\Users\User\Desktop\CS\WEB\InfoTecs\Application\obj\Debug\net9.0\refint\Application.dll
 C:\Users\User\Desktop\CS\WEB\InfoTecs\Application\obj\Debug\net9.0\Application.pdb
 C:\Users\User\Desktop\CS\WEB\InfoTecs\Application\obj\Debug\net9.0\ref\Application.dll
+C:\Users\User\Desktop\CS\WEB\InfoTecs\Application\obj\Debug\net9.0\Application.sourcelink.json

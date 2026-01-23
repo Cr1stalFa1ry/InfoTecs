@@ -1,6 +1,5 @@
-using Domain.Interfaces;
-using Domain.Models;
 using Microsoft.AspNetCore.Mvc;
+using Domain.Interfaces;
 
 namespace InfoTecsTask.Controllers;
 
@@ -10,10 +9,15 @@ public class CsvFileController : ControllerBase
 {
     private readonly ICsvImportService _csvService;
     private readonly IOutputResultsService _outputResultsService;
-    public CsvFileController(ICsvImportService csvService, IOutputResultsService outputResultsService)
+    private readonly IOutputValuesService _outputValuesService;
+    public CsvFileController(
+        ICsvImportService csvService, 
+        IOutputResultsService outputResultsService,
+        IOutputValuesService outputValuesService)
     {
         _csvService = csvService;
         _outputResultsService = outputResultsService;
+        _outputValuesService = outputValuesService;
     }
 
     [HttpPost("/upload-csv")]
@@ -29,7 +33,7 @@ public class CsvFileController : ControllerBase
         }
         catch (Exception ex)
         {
-            return Results.BadRequest($"Файл не валидный: {ex.Message}");
+            return Results.BadRequest($"Не валидный файл: {ex.Message}");
         }
     }
 
@@ -84,12 +88,29 @@ public class CsvFileController : ControllerBase
         }
     }
 
-    [HttpGet("/get-results-last-10")]
-    public async Task<IResult> GetLastTenResults(CancellationToken cancellationToken)
+    [HttpGet("/get-results-by-date")]
+    public async Task<IResult> GetResultsByDate(
+        [FromQuery] DateTimeOffset begin, 
+        [FromQuery] DateTimeOffset end, 
+        CancellationToken cancellationToken)
+    {        
+        try
+        {
+            var resultsList = await _outputResultsService.GetResultsByDateAsync(begin, end, cancellationToken);
+            return Results.Ok(resultsList);
+        }
+        catch (Exception ex)
+        {
+            return Results.InternalServerError($"Ошибка при выводе записей results: {ex.Message}");
+        }
+    }
+
+    [HttpGet("/get-last-10-records")]
+    public async Task<IResult> GetLastTenRecords([FromQuery] string fileName, CancellationToken cancellationToken)
     {
         try
         {
-            var resultsList = await _outputResultsService.GetResultsLastTen(cancellationToken);
+            var resultsList = await _outputValuesService.GetLastTenRecordsAsync(fileName, cancellationToken);
             return Results.Ok(resultsList);
         }
         catch (Exception ex)

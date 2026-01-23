@@ -14,20 +14,4 @@ public class ResultModel
     public double MedianaByValue { get; set; } // медиана по показателям (Value)
     public double MaxValue { get; set; } // максимальное значение показателя
     public double MinValue { get; set; } // минимально значение показателя
-
-    public static ResultModel CreateModel(ResultEntity entity)
-    {
-        return new ResultModel
-        {
-            Id = entity.Id,
-            FileName = entity.FileName,
-            TimeDelta = entity.TimeDelta,
-            MinDate = entity.MinDate,
-            AvgExecutionTime = entity.AvgExecutionTime,
-            AvgValue = entity.AvgValue,
-            MedianaByValue = entity.MedianaByValue,
-            MaxValue = entity.MaxValue,
-            MinValue = entity.MinValue
-        };
-    }
 }

@@ -1,13 +1,8 @@
-using System.Globalization;
-using Application.Mappers;
-using CsvHelper;
-using CsvHelper.Configuration;
-using Domain.Entities;
-using Domain.Interfaces;
-using Domain.Models;
-using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+
+using Application.Mappers;
+using Domain.Interfaces;
 
 namespace Application.Services;
 
@@ -45,16 +40,15 @@ public class CsvImportService : ICsvImportService
 
         var resultId = await _loadResultsService.LoadResult(recordsList, file.FileName, cancellationToken);
         
-        var valueEntities = recordsList.Select(r =>
+        var mappedList = recordsList.Select(r =>
         {
-            var entity = CsvRecord.ToEntity(r);
+            var entity = r.ToEntity();
             entity.ResultId = resultId;
             return entity;
 
         }).ToList();
-        _dbContext.Values.AddRange(valueEntities);
-        
+
+        _dbContext.Values.AddRange(mappedList);
         await _dbContext.SaveChangesAsync(cancellationToken);
-        
     }
 }
