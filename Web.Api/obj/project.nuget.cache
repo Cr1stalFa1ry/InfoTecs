@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "gSO9po1svtg=",
+  "dgSpecHash": "823PwxZxeO4=",
   "success": true,
   "projectFilePath": "/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Web.Api/Web.Api.csproj",
   "expectedPackageFiles": [
@@ -24,7 +24,7 @@
     "/Users/cr1stal/.nuget/packages/microsoft.entityframeworkcore.relational/9.0.4/microsoft.entityframeworkcore.relational.9.0.4.nupkg.sha512",
     "/Users/cr1stal/.nuget/packages/microsoft.extensions.apidescription.server/10.0.0/microsoft.extensions.apidescription.server.10.0.0.nupkg.sha512",
     "/Users/cr1stal/.nuget/packages/microsoft.extensions.dependencymodel/9.0.4/microsoft.extensions.dependencymodel.9.0.4.nupkg.sha512",
-    "/Users/cr1stal/.nuget/packages/microsoft.openapi/2.3.1/microsoft.openapi.2.3.1.nupkg.sha512",
+    "/Users/cr1stal/.nuget/packages/microsoft.openapi/2.3.0/microsoft.openapi.2.3.0.nupkg.sha512",
     "/Users/cr1stal/.nuget/packages/mono.texttemplating/3.0.0/mono.texttemplating.3.0.0.nupkg.sha512",
     "/Users/cr1stal/.nuget/packages/npgsql/9.0.3/npgsql.9.0.3.nupkg.sha512",
     "/Users/cr1stal/.nuget/packages/npgsql.entityframeworkcore.postgresql/9.0.4/npgsql.entityframeworkcore.postgresql.9.0.4.nupkg.sha512",
@@ -44,7 +44,7 @@
     {
       "code": "NU1903",
       "level": "Warning",
-      "message": "Package 'Microsoft.OpenApi' 2.3.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc",
+      "message": "Package 'Microsoft.OpenApi' 2.3.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc",
       "projectPath": "/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Web.Api/Web.Api.csproj",
       "warningLevel": 1,
       "filePath": "/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Web.Api/Web.Api.csproj",

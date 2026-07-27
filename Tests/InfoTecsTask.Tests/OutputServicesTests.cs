@@ -10,6 +10,18 @@ namespace InfoTecsTask.Tests;
 public class OutputServicesTests
 {
     [Fact]
+    public async Task CsvDbContext_ConfiguresAUniqueIndexForFileName()
+    {
+        await using var context = CreateContext();
+
+        var index = context.Model.FindEntityType(typeof(ResultEntity))!
+            .GetIndexes()
+            .Single(candidate => candidate.Properties.Single().Name == nameof(ResultEntity.FileName));
+
+        Assert.True(index.IsUnique);
+    }
+
+    [Fact]
     public async Task GetLastTenValuesAsync_ThrowsWhenFileDoesNotExist()
     {
         await using var context = CreateContext();

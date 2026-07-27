@@ -61,6 +61,27 @@ public class ParsingCsvFileService(IValidator<ValueModel> validator) : IParsingF
         {
             Delimiter = ";",
             HasHeaderRecord = true,
+            HeaderValidated = args =>
+            {
+                if (args.InvalidHeaders.Length == 0)
+                    return;
+
+                var invalidHeaders = string.Join(", ", args.InvalidHeaders.Select(header =>
+                    string.Join("/", header.Names)));
+                throw new CsvParsingException(
+                    $"CSV содержит отсутствующие или неверные заголовки: {invalidHeaders}. Ожидаются: Date;ExecutionTime;Value.");
+            },
+            MissingFieldFound = args =>
+            {
+                var fieldName = args.HeaderNames?.FirstOrDefault() ?? $"поле с индексом {args.Index}";
+                var missingFieldRow = args.Context!.Parser!.Row;
+                throw new CsvParsingException($"Строка {missingFieldRow}: отсутствует обязательное поле '{fieldName}'.");
+            },
+            BadDataFound = args =>
+            {
+                var badDataRow = args.Context!.Parser!.Row;
+                throw new CsvParsingException($"Строка {badDataRow}: CSV содержит некорректные данные.");
+            },
             ReadingExceptionOccurred = args =>
             {
                 if (args.Exception is TypeConverterException typeConverterException)
@@ -73,7 +94,11 @@ public class ParsingCsvFileService(IValidator<ValueModel> validator) : IParsingF
                         $"Строка {row}: ошибка в поле '{fieldName}'. Значение '{value}' недопустимо или отсутствует.");
                 }
 
-                return false;
+                var errorRow = args.Exception.Context?.Parser?.Row;
+                var rowDescription = errorRow is null ? string.Empty : $" в строке {errorRow}";
+                throw new CsvParsingException(
+                    $"Не удалось прочитать CSV{rowDescription}. Проверьте структуру файла и значения полей.",
+                    args.Exception);
             }
         };
 }
@@ -93,5 +118,3 @@ public sealed class CsvParsingException : Exception
     {
     }
 }
-
-

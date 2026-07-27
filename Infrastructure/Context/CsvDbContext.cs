@@ -10,8 +10,7 @@ public class CsvDbContext(DbContextOptions<CsvDbContext> options)
 {
     public DbSet<ValueEntity> Values { get; set; }
     public DbSet<ResultEntity> Results { get; set; }
-    //DatabaseFacade ICsvDbContext.Database { get => Database; set => throw new NotImplementedException(); }
-
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ValueEntity>()
@@ -27,6 +26,10 @@ public class CsvDbContext(DbContextOptions<CsvDbContext> options)
         modelBuilder.Entity<ResultEntity>()
             .Property(s => s.Id)
             .ValueGeneratedOnAdd();
+
+        modelBuilder.Entity<ResultEntity>()
+            .HasIndex(result => result.FileName)
+            .IsUnique();
 
         base.OnModelCreating(modelBuilder);
     }

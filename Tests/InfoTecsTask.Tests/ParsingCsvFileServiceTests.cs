@@ -38,6 +38,25 @@ public class ParsingCsvFileServiceTests
         await Assert.ThrowsAsync<CsvParsingException>(() => _service.ParsingFileAsync(file, CancellationToken.None));
     }
 
+    [Fact]
+    public async Task ParsingFileAsync_RejectsCsvWithInvalidHeaders()
+    {
+        var file = CreateFile("When;Duration;Metric\n2025-01-01T12-30-45.5000Z;0.5;20.75\n");
+
+        var exception = await Assert.ThrowsAsync<CsvParsingException>(
+            () => _service.ParsingFileAsync(file, CancellationToken.None));
+
+        Assert.Contains("заголовки", exception.Message);
+    }
+
+    [Fact]
+    public async Task ParsingFileAsync_RejectsARecordWithAMissingValue()
+    {
+        var file = CreateFile("Date;ExecutionTime;Value\n2025-01-01T12-30-45.5000Z;;20.75\n");
+
+        await Assert.ThrowsAsync<CsvParsingException>(() => _service.ParsingFileAsync(file, CancellationToken.None));
+    }
+
     private static IFormFile CreateFile(string content)
     {
         var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(content));
