@@ -1,64 +1,56 @@
+using Application.Mappers;
 using Microsoft.EntityFrameworkCore;
 
-using Application.Mappers;
 using Domain.Interfaces;
 using Domain.Models;
+using Infrastructure.Context;
 
 namespace Application.Services;
 
-public class OutputResultsService : IOutputResultsService
+public class OutputResultsService(CsvDbContext dbContext) : IOutputResultsService
 {
-    private readonly ICsvDbContext _dbContext;
-    public OutputResultsService(ICsvDbContext dbContext)
+    public async Task<List<ResultModel>> GetResultsByFilterAsync(ResultFilter filter, CancellationToken cancellationToken)
     {
-        _dbContext = dbContext;
-    }
+        var query = dbContext.Results.AsNoTracking().AsQueryable();
 
-    public async Task<List<ResultModel>> GetResultsByDateAsync(DateTimeOffset begin, DateTimeOffset end, CancellationToken cancellationToken)
-    {
-        var resultsList = await _dbContext.Results
-            .AsNoTracking()
-            .Where(r => r.MinDate >= begin && r.MinDate <= end)
-            .ToListAsync(cancellationToken);
-        
-        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
+        // Фильтр по имени файла
+        if (!string.IsNullOrWhiteSpace(filter.FileName))
+        {
+            query = query.Where(r => r.FileName.Contains(filter.FileName));
+        }
 
-        return mappedList;
-    }
+        // Диапазон дат
+        if (filter.StartDateFrom.HasValue)
+        {
+            query = query.Where(r => r.MinDate >= filter.StartDateFrom.Value);
+        }
+        if (filter.StartDateTo.HasValue)
+        {
+            query = query.Where(r => r.MinDate <= filter.StartDateTo.Value);
+        }
 
-    public async Task<List<ResultModel>> GetResultsByExecutionTimeAsync(double begin, double end, CancellationToken cancellationToken)
-    {
-        var resultsList = await _dbContext.Results
-            .AsNoTracking()
-            .Where(r => r.AvgExecutionTime >= begin && r.AvgExecutionTime <= end)
-            .ToListAsync(cancellationToken);
-        
-        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
+        // Диапазон среднего показателя
+        if (filter.MinAvgValue.HasValue)
+        {
+            query = query.Where(r => r.AvgValue >= filter.MinAvgValue.Value);
+        }
+        if (filter.MaxAvgValue.HasValue)
+        {
+            query = query.Where(r => r.AvgValue <= filter.MaxAvgValue.Value);
+        }
 
-        return mappedList;
-    }
+        // Диапазон времени выполнения
+        if (filter.MinAvgExecutionTime.HasValue)
+        {
+            query = query.Where(r => r.AvgExecutionTime >= filter.MinAvgExecutionTime.Value);
+        }
+        if (filter.MaxAvgExecutionTime.HasValue)
+        {
+            query = query.Where(r => r.AvgExecutionTime <= filter.MaxAvgExecutionTime.Value);
+        }
 
-    public async Task<List<ResultModel>> GetResultsByNameAsync(string fileName, CancellationToken cancellationToken)
-    {
-        var resultsList = await _dbContext.Results
-            .AsNoTracking()
-            .Where(r => r.FileName == fileName)
-            .ToListAsync(cancellationToken);
-        
-        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
+        var results = await query.ToListAsync(cancellationToken);
 
-        return mappedList;
-    }
-
-    public async Task<List<ResultModel>> GetResultsByValueAsync(double begin, double end, CancellationToken cancellationToken)
-    {
-        var resultsList = await _dbContext.Results
-            .AsNoTracking()
-            .Where(r => r.AvgValue >= begin && r.AvgValue <= end)
-            .ToListAsync(cancellationToken);
-        
-        var mappedList = resultsList.Select(result => result.ToModel()).ToList();
-
-        return mappedList;
+        return results.Select(result => result.ToModel()).ToList();
     }
 }

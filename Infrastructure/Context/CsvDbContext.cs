@@ -6,11 +6,11 @@ using Domain.Entities;
 namespace Infrastructure.Context;
 
 public class CsvDbContext(DbContextOptions<CsvDbContext> options)
-    : DbContext(options), ICsvDbContext
+    : DbContext(options)
 {
     public DbSet<ValueEntity> Values { get; set; }
     public DbSet<ResultEntity> Results { get; set; }
-    DatabaseFacade ICsvDbContext.Database { get => Database; set => throw new NotImplementedException(); }
+    //DatabaseFacade ICsvDbContext.Database { get => Database; set => throw new NotImplementedException(); }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

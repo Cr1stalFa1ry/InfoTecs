@@ -1,0 +1,13 @@
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/bin/Debug/net10.0/Domain.deps.json
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/bin/Debug/net10.0/Domain.dll
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/bin/Debug/net10.0/Domain.pdb
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.csproj.AssemblyReference.cache
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.GeneratedMSBuildEditorConfig.editorconfig
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.AssemblyInfoInputs.cache
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.AssemblyInfo.cs
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.csproj.CoreCompileInputs.cache
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.sourcelink.json
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.dll
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/refint/Domain.dll
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/Domain.pdb
+/Users/cr1stal/Desktop/проекты/infotecs/InfoTecs/Domain/obj/Debug/net10.0/ref/Domain.dll

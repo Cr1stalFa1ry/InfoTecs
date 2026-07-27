@@ -5,9 +5,9 @@ namespace Application.Mappers;
 
 public static class MapperValues
 {
-    public static CsvRecord ToModel(this ValueEntity entity)
+    public static ValueModel ToModel(this ValueEntity entity)
     {
-        return new CsvRecord
+        return new ValueModel
         {
             Date = entity.Date,
             ExecutionTime = entity.ExecutionTime,
@@ -16,7 +16,7 @@ public static class MapperValues
         };
     }
 
-    public static ValueEntity ToEntity(this CsvRecord record)
+    public static ValueEntity ToEntity(this ValueModel record)
     {
         return new ValueEntity
         {

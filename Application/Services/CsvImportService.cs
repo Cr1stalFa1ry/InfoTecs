@@ -1,54 +1,55 @@
+using Application.Interfaces;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 
 using Application.Mappers;
 using Domain.Interfaces;
+using Infrastructure.Context;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Services;
 
-public class CsvImportService : ICsvImportService
+public class CsvImportService(
+    CsvDbContext dbContext,
+    IParsingFileService parsingCsvFileService,
+    ILoadResultsService loadResultsService,
+    IRewriteService rewriteService)
+    : ICsvImportService
 {
-    private readonly ICsvDbContext _dbContext;
-    private readonly IParsingCsvFileService _parsingCsvFileService;
-    private readonly ILoadResultsService _loadResultsService;
-    private readonly IRewriteService _rewriteService;
-    public CsvImportService(
-        ICsvDbContext dbContext,
-        IParsingCsvFileService parsingCsvFileService,
-        ILoadResultsService loadResultsService,
-        IRewriteService rewriteService)
-    {
-        _dbContext = dbContext;
-        _parsingCsvFileService = parsingCsvFileService;
-        _loadResultsService = loadResultsService;
-        _rewriteService = rewriteService;
-    }
     public async Task Upload(IFormFile file, CancellationToken cancellationToken)
     {
-        var exists = await _dbContext.Results
+        var fileAlreadyExists = await dbContext.Results
             .AsNoTracking()
-            .AnyAsync(r => r.FileName == file.FileName);
-
-        // если существует файл с тем же именем, то перезаписываем result по данному файлу и все записис, которые относятся к этому файлу
-        if (exists)
+            .AnyAsync(r => r.FileName == file.FileName, cancellationToken);
+        
+        if (fileAlreadyExists)
         {
-            await _rewriteService.RewriteDataAsync(file, cancellationToken);
+            await rewriteService.RewriteDataAsync(file, cancellationToken);
             return;
         }
 
-        var recordsList = await _parsingCsvFileService.ParsingCsvFileAsync(file, cancellationToken);
+        await ImportNewFileAsync(file, cancellationToken);
+    }
 
-        var resultId = await _loadResultsService.LoadResult(recordsList, file.FileName, cancellationToken);
+    private async Task ImportNewFileAsync(IFormFile file, CancellationToken cancellationToken)
+    {
+        var records = await parsingCsvFileService.ParsingFileAsync(file, cancellationToken);
         
-        var mappedList = recordsList.Select(r =>
-        {
-            var entity = r.ToEntity();
-            entity.ResultId = resultId;
-            return entity;
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        }).ToList();
+        var resultId = await loadResultsService.LoadResult(records, file.FileName, cancellationToken);
 
-        _dbContext.Values.AddRange(mappedList);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        var mappedValues = records
+            .Select(record =>
+            {
+                var entity = record.ToEntity();
+                entity.ResultId = resultId;
+                return entity;
+            })
+            .ToList();
+
+        dbContext.Values.AddRange(mappedValues);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
     }
 }

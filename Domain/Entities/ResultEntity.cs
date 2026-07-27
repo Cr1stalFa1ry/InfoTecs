@@ -15,7 +15,7 @@ public class ResultEntity
     public double MaxValue { get; set; } 
     public double MinValue { get; set; }
 
-    public static ResultEntity CreateEntity(List<CsvRecord> recordsList, string fileName)
+    public static ResultEntity CreateEntity(List<ValueModel> recordsList, string fileName)
     {
         var maxDate = recordsList.Max(r => r.Date);
         var minDate = recordsList.Min(r => r.Date);

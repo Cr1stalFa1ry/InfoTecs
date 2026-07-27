@@ -3,34 +3,30 @@ using Application.Mappers;
 
 using Domain.Interfaces;
 using Domain.Models;
+using Infrastructure.Context;
 
 namespace Application.Services;
 
-public class OutputValuesService : IOutputValuesService
+public class OutputValuesService(CsvDbContext dbContext) : IOutputValuesService
 {
-    private readonly ICsvDbContext _dbContext;
-    public OutputValuesService(ICsvDbContext dbContext)
+    public async Task<List<ValueModel>> GetLastTenValuesAsync(string fileName, CancellationToken cancellationToken)
     {
-        _dbContext = dbContext;
-    }
-
-    public async Task<List<CsvRecord>> GetLastTenRecordsAsync(string fileName, CancellationToken cancellationToken)
-    {
-        var resultId = await _dbContext.Results
+        var result = await dbContext.Results
             .AsNoTracking()
             .Where(r => r.FileName == fileName)
-            .Select(r => r.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+            .Select(r => new { r.Id })
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw new KeyNotFoundException($"Файл '{fileName}' не найден.");
 
-        var lastTen = await _dbContext.Values
+        var lastTen = await dbContext.Values
             .AsNoTracking()
-            .Where(v => v.ResultId == resultId)
+            .Where(v => v.ResultId == result.Id)
             .OrderByDescending(v => v.Date)
             .Take(10)
             .ToListAsync(cancellationToken);
 
-        var mappedLastTen = lastTen.Select(value => value.ToModel()).ToList();
+        var mappedValues = lastTen.Select(value => value.ToModel()).ToList();
 
-        return mappedLastTen; 
+        return mappedValues; 
     }
 }

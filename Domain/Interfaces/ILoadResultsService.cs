@@ -5,5 +5,5 @@ namespace Domain.Interfaces;
 
 public interface ILoadResultsService
 {
-    Task<int> LoadResult(List<CsvRecord> recordsList, string fileName, CancellationToken cancellationToken);
+    Task<int> LoadResult(List<ValueModel> recordsList, string fileName, CancellationToken cancellationToken);
 }

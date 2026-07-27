@@ -1,4 +1,5 @@
 using System.Globalization;
+using Application.Interfaces;
 using CsvHelper;
 using CsvHelper.Configuration;
 using CsvHelper.TypeConversion;
@@ -6,80 +7,91 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 
 using Application.Mappers;
-using Domain.Entities;
-using Domain.Interfaces;
 using Domain.Models;
+using Shared;
 
 namespace Application.Services;
 
-public class ParsingCsvFileService : IParsingCsvFileService
+public class ParsingCsvFileService(IValidator<ValueModel> validator) : IParsingFileService
 {
-    private readonly IValidator<CsvRecord> _validator;
-    public ParsingCsvFileService(IValidator<CsvRecord> validator)
-    {
-        _validator = validator;
-    }
-    public async Task<List<CsvRecord>> ParsingCsvFileAsync(IFormFile file, CancellationToken cancellationToken)
-    {
-        int countRecords = 0;
+    private const int MinValues = 1;
+    private const int MaxValues = 10_000;
 
-        var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
+    public async Task<List<ValueModel>> ParsingFileAsync(IFormFile file, CancellationToken cancellationToken)
+    {
+        var csvConfig = BuildCsvConfiguration();
+
+        var records = new List<ValueModel>();
+
+        using var stream = file.OpenReadStream();
+        using var reader = new StreamReader(stream);
+        using var csv = new CsvReader(reader, csvConfig);
+
+        csv.Context.RegisterClassMap<CsvValueMap>();
+
+        await foreach (var record in csv.GetRecordsAsync<ValueModel>(cancellationToken))
+        {
+            if (records.Count >= MaxValues)
+            {
+                throw new CsvParsingException(
+                    $"Недопустимое количество строк: больше {MaxValues}. Должно быть от {MinValues} до {MaxValues}.");
+            }
+
+            var validationResult = await validator.ValidateAsync(record, cancellationToken);
+            if (!validationResult.IsValid)
+            {
+                var errors = string.Join(", ", validationResult.Errors.Select(error => error.ErrorMessage));
+                throw new CsvParsingException($"Строка {records.Count + 1}: {errors}");
+            }
+
+            records.Add(record);
+        }
+
+        if (records.Count < MinValues)
+        {
+            throw new CsvParsingException(
+                $"Недопустимое количество строк: {records.Count}. Должно быть от {MinValues} до {MaxValues}.");
+        }
+
+        return records;
+    }
+
+    private static CsvConfiguration BuildCsvConfiguration() =>
+        new(CultureInfo.InvariantCulture)
         {
             Delimiter = ";",
             HasHeaderRecord = true,
-
             ReadingExceptionOccurred = args =>
             {
-                var ex = args.Exception;
-                var row = ex.Context.Parser.Row;
-                
-                if (ex is TypeConverterException typeEx)
+                if (args.Exception is TypeConverterException typeConverterException)
                 {
-                    var fieldName = typeEx.MemberMapData.Member.Name;
-                    var value = typeEx.Text;
-                
-                    throw new Exception($"Строка {row}: Ошибка в поле '{fieldName}'. Значение '{value}' недопустимо или отсутствует.");
+                    var row = typeConverterException.Context!.Parser!.Row;
+                    var fieldName = typeConverterException.MemberMapData.Member!.Name;
+                    var value = typeConverterException.Text;
+
+                    throw new CsvParsingException(
+                        $"Строка {row}: ошибка в поле '{fieldName}'. Значение '{value}' недопустимо или отсутствует.");
                 }
 
-                return false; 
+                return false;
             }
         };
+}
 
-        var recordsList = new List<CsvRecord>();
-        
-        using (var stream = file.OpenReadStream())
-        using (var reader = new StreamReader(stream))
-        using (var csv = new CsvReader(reader, csvConfig))
-        {
-            csv.Context.RegisterClassMap<CsvRecordMap>();
 
-            await foreach (var record in csv.GetRecordsAsync<CsvRecord>(cancellationToken))
-            {
-                recordsList.Add(record);
+public sealed class CsvParsingException : Exception
+{
+    public CsvParsingException()
+    {
+    }
 
-                var result = await _validator.ValidateAsync(record, cancellationToken);
-                if (!result.IsValid)
-                {
-                    var errorMsg = string.Join(", ", result.Errors.Select(e => e.ErrorMessage));
-                    throw new Exception($"Ошибка в данных: {errorMsg}");
-                }
+    public CsvParsingException(string message) : base(message)
+    {
+    }
 
-                var entity = new ValueEntity
-                {
-                    Date = record.Date,
-                    ExecutionTime = record.ExecutionTime,
-                    Value = record.Value
-                };
-
-                countRecords++;
-            }
-
-            if (countRecords < 1 || countRecords > 10000)
-            {
-                throw new Exception($"Недопустимое количество строк: {countRecords}. Должно быть от 1 до 10 000.");
-            }
-
-            return recordsList;
-        }
+    public CsvParsingException(string message, Exception innerException) : base(message, innerException)
+    {
     }
 }
+
+

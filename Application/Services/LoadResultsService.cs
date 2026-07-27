@@ -1,23 +1,18 @@
 using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Models;
+using Infrastructure.Context;
 
 namespace Application.Services;
 
-public class LoadResultsService : ILoadResultsService
+public class LoadResultsService(CsvDbContext dbContext) : ILoadResultsService
 {
-    private readonly ICsvDbContext _dbContext;
-    public LoadResultsService(ICsvDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
-    public async Task<int> LoadResult(List<CsvRecord> recordsList, string fileName, CancellationToken cancellationToken)
+    public async Task<int> LoadResult(List<ValueModel> recordsList, string fileName, CancellationToken cancellationToken)
     {
         var newResult = ResultEntity.CreateEntity(recordsList, fileName);
 
-        _dbContext.Results.Add(newResult);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        dbContext.Results.Add(newResult);
+        await dbContext.SaveChangesAsync(cancellationToken);
 
         return newResult.Id;
     }
